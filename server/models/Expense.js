@@ -1,32 +1,11 @@
 const mongoose = require("mongoose");
 
 const expenseSchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true,
-  },
-  title: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  amount: {
-    type: Number,
-    required: true,
-    min: 0,
-  },
-  category: {
-    type: String,
-    enum: ["Food", "Transport", "School", "Bills", "Others"],
-    required: true,
-  },
-  date: {
-    type: Date,
-    default: Date.now,
-  },
-}, { timestamps: true });
-
-expenseSchema.index({ user: 1, date: -1 });
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  title: String,
+  amount: Number,
+  category: String,
+  date: { type: Date, default: Date.now },
+});
 
 module.exports = mongoose.model("Expense", expenseSchema);

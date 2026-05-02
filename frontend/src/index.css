@@ -227,3 +227,20 @@ button.reset:hover {
 .auth-box input {
   margin-bottom: 15px;
 }
+
+.selector {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.selector div {
+  display: flex;
+  flex-direction: column;
+}
+
+select {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}

@@ -162,6 +162,37 @@ export default function Dashboard(){
           <span className="date">{formattedDate}</span>
         </div>
 
+        <div className="card selector">
+
+  <div>
+    <label>Month</label>
+    <select
+      value={month}
+      onChange={(e)=>setMonth(e.target.value)}
+    >
+      {["01","02","03","04","05","06","07","08","09","10","11","12"].map(m=>(
+        <option key={m} value={m}>
+          {new Date(0, m-1).toLocaleString("default",{month:"long"})}
+        </option>
+      ))}
+    </select>
+  </div>
+
+  <div>
+    <label>Year</label>
+    <select
+      value={year}
+      onChange={(e)=>setYear(Number(e.target.value))}
+    >
+      {Array.from({ length: 10 }, (_, i) => {
+        const y = new Date().getFullYear() - 0 + i;
+        return <option key={y} value={y}>{y}</option>;
+        })}
+    </select>
+  </div>
+
+</div>
+
         {/* SUMMARY */}
         <div className="grid">
           <div className="card">

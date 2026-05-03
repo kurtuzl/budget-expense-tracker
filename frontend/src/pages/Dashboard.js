@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../api";
 import Sidebar from "../components/Sidebar";
+import Swal from "sweetalert2";
 
 /* CHART */
 import {
@@ -54,76 +55,162 @@ export default function Dashboard(){
 
   // ================= ALLOWANCE =================
 
-  const handleAllowance = async ()=>{
-    if(!budget) return alert("Enter amount");
+  const handleAllowance = async () => {
 
-    if(editAllowanceId){
-      await API.put(`/budget/allowance/${editAllowanceId}`,{
-        month:selectedDate,
-        amount:Number(budget)
-      });
-      setEditAllowanceId(null);
-    }else{
-      await API.post("/budget",{
-        month:selectedDate,
-        totalBudget:Number(budget)
-      });
-    }
+  // VALIDATION
+  if (!budget || Number(budget) <= 0) {
+    return Swal.fire("Invalid Input", "Please enter a valid amount.", "warning");
+  }
 
-    setBudget("");
-    load();
-  };
+  // CONFIRMATION
+  const result = await Swal.fire({
+    title: editAllowanceId ? "Update allowance?" : "Add allowance?",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Yes",
+    confirmButtonColor: "#3085d6"
+  });
 
-  const deleteAllowance = async(id)=>{
-    await API.delete(`/budget/allowance/${id}/${selectedDate}`);
-    load();
-  };
+  if (!result.isConfirmed) return;
 
-  const resetAllowance = async ()=>{
-    if(!window.confirm("Reset all allowance?")) return;
-    await API.post("/budget/reset",{month:selectedDate});
-    load();
-  };
+  // PROCESS
+  if (editAllowanceId) {
+    await API.put(`/budget/allowance/${editAllowanceId}`, {
+      month: selectedDate,
+      amount: Number(budget)
+    });
+    setEditAllowanceId(null);
+  } else {
+    await API.post("/budget", {
+      month: selectedDate,
+      totalBudget: Number(budget)
+    });
+  }
+
+  setBudget("");
+  load();
+
+  // SUCCESS
+  Swal.fire("Success", "Allowance saved successfully.", "success");
+};
+
+  const deleteAllowance = async (id) => {
+  const result = await Swal.fire({
+    title: "Are you sure?",
+    text: "This allowance will be deleted.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#3085d6",
+    confirmButtonText: "Yes, delete it"
+  });
+
+  if (!result.isConfirmed) return;
+
+  await API.delete(`/budget/allowance/${id}/${selectedDate}`);
+  load();
+
+  Swal.fire("Deleted!", "Allowance has been removed.", "success");
+};
+  const resetAllowance = async () => {
+  const result = await Swal.fire({
+    title: "Reset all data?",
+    text: "This will remove all allowance and cannot be undone.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#3085d6",
+    confirmButtonText: "Yes, reset"
+  });
+
+  if (!result.isConfirmed) return;
+
+  await API.post("/budget/reset", { month: selectedDate });
+  load();
+
+  Swal.fire("Reset!", "All data has been cleared.", "success");
+};
 
   // ================= EXPENSE =================
 
-  const addExpense = async e=>{
-    e.preventDefault();
+  const addExpense = async e => {
+  e.preventDefault();
 
-    if(!exp.title || exp.amount<=0){
-      return alert("Invalid input");
-    }
+  // VALIDATION
+  if (!exp.title || !exp.amount || Number(exp.amount) <= 0) {
+    return Swal.fire("Invalid Input", "Please enter valid expense details.", "warning");
+  }
 
-    await API.post("/budget/expense",{
-      month:selectedDate,
-      title:exp.title,
-      amount:Number(exp.amount),
-      category:exp.category
-    });
+  // CONFIRM
+  const result = await Swal.fire({
+    title: "Add this expense?",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Add"
+  });
 
-    setExp({});
-    load();
-  };
+  if (!result.isConfirmed) return;
 
-  const updateExpense = async e=>{
-    e.preventDefault();
+  await API.post("/budget/expense", {
+    month: selectedDate,
+    title: exp.title,
+    amount: Number(exp.amount),
+    category: exp.category
+  });
 
-    await API.put(`/budget/expense/${editId}`,{
-      month:selectedDate,
-      title:exp.title,
-      amount:Number(exp.amount),
-      category:exp.category
-    });
+  setExp({});
+  load();
 
-    setEditId(null);
-    setExp({});
-    load();
-  };
+  Swal.fire("Added!", "Expense added successfully.", "success");
+};
 
-  const del = async(id)=>{
-    await API.delete(`/budget/expense/${id}/${selectedDate}`);
-    load();
-  };
+  const updateExpense = async e => {
+  e.preventDefault();
+
+  if (!exp.title || !exp.amount || Number(exp.amount) <= 0) {
+    return Swal.fire("Invalid Input", "Please enter valid expense details.", "warning");
+  }
+
+  const result = await Swal.fire({
+    title: "Update this expense?",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Update"
+  });
+
+  if (!result.isConfirmed) return;
+
+  await API.put(`/budget/expense/${editId}`, {
+    month: selectedDate,
+    title: exp.title,
+    amount: Number(exp.amount),
+    category: exp.category
+  });
+
+  setEditId(null);
+  setExp({});
+  load();
+
+  Swal.fire("Updated!", "Expense updated successfully.", "success");
+};
+
+  const del = async (id) => {
+  const result = await Swal.fire({
+    title: "Delete expense?",
+    text: "This action cannot be undone.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#d33",
+    confirmButtonText: "Delete"
+  });
+
+  if (!result.isConfirmed) return;
+
+  await API.delete(`/budget/expense/${id}/${selectedDate}`);
+  load();
+
+  Swal.fire("Deleted!", "Expense removed successfully.", "success");
+};
 
   // ================= CHART =================
 
@@ -158,7 +245,7 @@ export default function Dashboard(){
       <div className="main">
 
         <div className="header">
-          <h2>Budget Expense Tracker</h2>
+          <h2>Budget Tracker</h2>
           <span className="date">{formattedDate}</span>
         </div>
 

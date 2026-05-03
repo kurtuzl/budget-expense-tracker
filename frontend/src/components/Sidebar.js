@@ -5,7 +5,7 @@ export default function Sidebar() {
 
   return (
     <div className="sidebar">
-      <h2>Ano name ng app?</h2>
+      <h2>SpendX</h2>
 
       <button onClick={()=>nav("/dashboard")}>Dashboard</button>
 

@@ -17,7 +17,13 @@ A budget tracker web app for logging your allowance and expenses each month.
 
 ## About
 
-SpendX helps students see where their money goes. You add the allowance you receive and the expenses you make, and the app shows your total budget, total expenses, and remaining balance for the month. A chart groups your spending by category, so it is easy to see where most of your money goes.
+As students, we get an allowance, but it is easy to lose track of where it goes. By the end of the month, many of us wonder why the money is already gone. We made SpendX to answer that question.
+
+In SpendX, you add the allowance you receive and each expense you make, with a title, an amount, and a category such as Food, Bills, Transport, or Shopping. The app then shows three simple numbers: your budget, your expenses, and what is left. A bar chart groups your spending by category, so you can see at once where most of your money goes.
+
+You can switch between months to compare your spending over time. Each user has their own account, so your budget stays private to you.
+
+SpendX was built with React for the website, Node.js and Express for the server, and MongoDB for the database.
 
 ## Features
 
